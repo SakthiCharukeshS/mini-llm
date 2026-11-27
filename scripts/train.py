@@ -6,7 +6,7 @@ from src.utils.seed import set_seed, get_device
 from src.utils.logger import CSVLogger
 from src.tokenizer.char import CharTokenizer
 from src.data.dataset import TextData
-from src.model.bigram import BigramLM
+from src.model.mlp_lm import MLPLM
 from src.train.trainer import train
 
 cfg = load_config(sys.argv[1] if len(sys.argv) > 1 else "configs/base.yaml")
@@ -18,7 +18,7 @@ with open(cfg.data_path, encoding="utf-8") as f:
 tok = CharTokenizer(text)
 data = TextData(tok.encode(text), cfg.block_size, cfg.batch_size, cfg.val_frac, device)
 
-model = BigramLM(tok.vocab_size).to(device)
+model = MLPLM(tok.vocab_size, cfg.block_size).to(device)
 train(model, data, cfg, CSVLogger(cfg.run_name))
 
 # generate text from the trained model
