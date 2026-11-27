@@ -21,10 +21,3 @@ data = TextData(tok.encode(text), cfg.block_size, cfg.batch_size, cfg.val_frac, 
 model = MLPLM(tok.vocab_size, cfg.block_size).to(device)
 train(model, data, cfg, CSVLogger(cfg.run_name))
 
-# generate text from the trained model
-idx = torch.zeros((1, 1), dtype=torch.long, device=device)
-for _ in range(300):
-    logits, _ = model(idx)
-    probs = torch.softmax(logits[:, -1, :], dim=-1)
-    idx = torch.cat([idx, torch.multinomial(probs, 1)], dim=1)
-print(tok.decode(idx[0].tolist()))
