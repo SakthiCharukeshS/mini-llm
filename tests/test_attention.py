@@ -1,28 +1,20 @@
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
+from src.model.attention import CausalSelfAttention
 
 
-class CausalSelfAttention(nn.Module):
-    def __init__(self, n_embd, n_head, block_size, dropout):
-        super().__init__()
-        assert n_embd % n_head == 0
-        self.n_head = n_head
-        self.head_size = n_embd // n_head
-        self.qkv = nn.Linear(n_embd, 3 * n_embd, bias=False)  # makes query, key, value in one go
-        self.proj = nn.Linear(n_embd, n_embd, bias=False)
-        self.attn_drop = nn.Dropout(dropout)
-        self.resid_drop = nn.Dropout(dropout)
-        mask = torch.tril(torch.ones(block_size, block_size))  # lower triangle = allowed to look
-        self.register_buffer("mask", mask.view(1, 1, block_size, block_size))
+def make():
+    return CausalSelfAttention(n_embd=32, n_head=4, block_size=16, dropout=0.0).eval()
 
-    def forward(self, x):
-        B, T, C = x.shape
-        q, k, v = self.qkv(x).split(C, dim=2)
-        # split embedding into heads: (B, T, C) -> (B, n_head, T, head_size)
-        q, k, v = (t.view(B, T, self.n_head, self.head_size).transpose(1, 2) for t in (q, k, v))
-        att = (q @ k.transpose(-2, -1)) * self.head_size ** -0.5   # how much each token cares about each other token
-        att = att.masked_fill(self.mask[:, :, :T, :T] == 0, float("-inf"))  # CAUSAL MASK: hide the future
-        att = self.attn_drop(F.softmax(att, dim=-1))
-        y = (att @ v).transpose(1, 2).contiguous().view(B, T, C)  # mix values, then rejoin heads
-        return self.resid_drop(self.proj(y))
+
+def test_shape():
+    assert make()(torch.randn(2, 10, 32)).shape == (2, 10, 32)
+
+
+def test_no_future_leak():
+    m = make()
+    x = torch.randn(1, 10, 32)
+    y1 = m(x)
+    x2 = x.clone()
+    x2[:, -1] += 5.0  # change only the LAST token
+    y2 = m(x2)
+    assert torch.allclose(y1[:, :-1], y2[:, :-1], atol=1e-6)
