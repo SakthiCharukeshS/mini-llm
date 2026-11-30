@@ -15,6 +15,9 @@ class Config:
     seed: int = 1337
     device: str = "auto"
     run_name: str = "bigram"
+    weight_decay: float = 0.1
+    warmup_steps: int = 100
+    grad_clip: float = 1.0
 
 
 def load_config(path: str) -> Config:
