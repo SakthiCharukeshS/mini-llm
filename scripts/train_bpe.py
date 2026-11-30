@@ -23,7 +23,7 @@ data = TextData(ids, cfg.block_size, cfg.batch_size, cfg.val_frac, device)
 model = GPT(tok.vocab_size, cfg.block_size, n_layer=4, n_head=4, n_embd=128, dropout=0.1).to(device)
 print(f"{sum(p.numel() for p in model.parameters())/1e6:.2f}M parameters")
 
-train(model, data, cfg, CSVLogger("gpt_bpe"))
+train(model, data, cfg, CSVLogger("gpt_bpe"), ckpt_path="runs/gpt_bpe.pt", resume="--resume" in sys.argv)
 
 # fair comparison with char model: bits per character
 from src.train.trainer import estimate_loss
