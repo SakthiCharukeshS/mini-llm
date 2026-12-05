@@ -74,3 +74,8 @@ for ep in range(epochs):
 
 for t in tests:
     print("AFTER>", t, "->", sample(t))
+
+model = model.merge_and_unload() if use_lora else model
+model.save_pretrained("outputs/gpt2-sft")
+tok.save_pretrained("outputs/gpt2-sft")
+print("saved to outputs/gpt2-sft")
