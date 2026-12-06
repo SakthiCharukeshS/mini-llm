@@ -1,4 +1,5 @@
 import gradio as gr
+import spaces
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
@@ -8,6 +9,8 @@ PROMPT = "### Instruction:\n{instruction}\n\n### Response:\n"
 tok = AutoTokenizer.from_pretrained(MODEL)
 model = AutoModelForCausalLM.from_pretrained(MODEL).eval()
 
+
+@spaces.GPU
 
 def respond(instruction, temperature, max_tokens):
     x = tok(PROMPT.format(instruction=instruction), return_tensors="pt")
