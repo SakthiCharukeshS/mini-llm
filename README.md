@@ -1,6 +1,6 @@
 # mini-llm: a GPT built from scratch, then fine-tuned and deployed
 
-**Live demo:** https://huggingface.co/spaces/sakthicharukesh/gpt2-alpaca-demo
+**Live demo:** https://huggingface.co/spaces/sakthicharukesh/gpt2-alpaca-demo  
 **Fine-tuned model:** https://huggingface.co/sakthicharukesh/gpt2-alpaca-sft
 
 ![demo](docs/demo.png)
